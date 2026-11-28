@@ -16,6 +16,7 @@ public:
     static mik::motor toggle_motor;
     static mik::piston pto_piston;
     static mik::motor claw_motor;
+    static mik::piston extension_piston;
 /* Examples of other vex devices you may need */
     static vex::rotation lift_rotation;
     static vex::optical optical_sensor;
@@ -25,10 +26,13 @@ public:
     void control();
 
     
-
+    void extension_piston_control();
     void lift_control();
+    void lift_stage_control();   // driver: L1 = up one stage, L2 = score, Right = all the way down
     void lift_to_stage(int stage, int timeout_ms = 2000);
-    void lift_to_deg(double target_deg, int timeout_ms = 2000); 
+    void lift_to_deg(double target_deg, int timeout_ms = 2000);
+    void lift_to_stage_async(int stage, int timeout_ms = 2000);  // auton: same as lift_to_stage but returns right away, so drives can chain
+    void lift_wait();                                           // auton: waits until lift_to_stage_async is done
     void lift_auto_step();
     void score_macro(double drop_deg = 60, int timeout_ms = 800);
     void claw_control();

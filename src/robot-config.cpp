@@ -20,15 +20,15 @@ Chassis chassis(
     }),
 	
     PORT16,  // Inertial sensor port
-    353.7,    // Inertial scale (rotation reading after a full 360° turn)
+    353.2,    // Inertial scale (rotation reading after a full 360° turn)
 	false,  // Forces inertial sensor to recalibrate until it is within minimum threshold of 0.05 deg for 1 second
 	
     2.75,   // Drivetrain wheel diameter (in). Negative flips direction.
     450,    // Drivetrain RPM. Cartridge * gear ratio, (Ex: 600 * (36/48) = 450).
 
-    PORT1,  // Forward tracker port. PORT0 if unused. Accepts "PORT_A"
+    PORT17,  // Forward tracker port. PORT0 if unused. Accepts "PORT_A"
     2,      // Forward tracker wheel diameter (in). Negative flips direction. Pushing robot forward at 0° should increase Y
-    -0.5625,      // Forward tracker center distance (in). Positive = right of center, negative = left.
+    -1.292,      // Forward tracker center distance (in). Positive = right of center, negative = left.
 
     PORT0,  // Sideways tracker port. PORT0 if unused. Accepts "PORT_A"
     -2,     // Sideways tracker wheel diameter (in). Negative flips direction. Pushing robot right at 0° should increase X
@@ -37,13 +37,13 @@ Chassis chassis(
     // Distance sensors mounted on a face of the robot
     mik::distance_reset({
         mik::distance(
-			PORT0,		   // Distance sensor port
+			PORT8,		   // Distance sensor port
             rear_sensor,   // "front_sensor", "rear_sensor", "left_sensor", "right_sensor"
-            4,             // X offset from tracking center (in). Positive = right of center, negative = left. 
-            6              // Y offset from tracking center (in). Positive = in front of center, negative = behind.
+            0.5,             // X offset from tracking center (in). Positive = right of center, negative = left. 
+            0.25              // Y offset from tracking center (in). Positive = in front of center, negative = behind.
         ),
-        mik::distance(PORT0, left_sensor, -6, 4),
-		mik::distance(PORT0, right_sensor, 6, 0),
+        mik::distance(PORT9, left_sensor, -4.8, -4.25),
+		mik::distance(PORT10, right_sensor, 4.8, -4.25),
 
     })
 );
@@ -52,21 +52,22 @@ Chassis chassis(
 
 /* Creating a motor group in assembly */
 mik::motor_group Assembly::cascade_motors({
-	mik::motor(PORT5, false, green_18_1, "right_lift"),
-	mik::motor(PORT1, true,green_18_1, "left_lift"),
+	mik::motor(PORT1, false, green_18_1, "right_lift"),
+	mik::motor(PORT5, true,green_18_1, "left_lift"),
 });
 
 /* Creating upper intake motor in assembly */
-mik::motor Assembly::toggle_motor(PORT4, false, green_18_1, "toggle_motor");
+mik::motor Assembly::toggle_motor(PORT2, false, green_18_1, "toggle_motor");
 
 /* Creating pistons in assembly */
-mik::piston Assembly::pto_piston(PORT_A);
-mik::motor Assembly::claw_motor(PORT3, false, green_18_1, "claw_motor");
+mik::piston Assembly::pto_piston(PORT_E);
+mik::piston Assembly::extension_piston(PORT_D);
+mik::motor Assembly::claw_motor(PORT3, true, green_18_1, "claw_motor");
 
 
 /* Creating alternative vex devices in assembly */
 vex::rotation Assembly::lift_rotation(PORT15, false);
-vex::optical Assembly::optical_sensor(PORT0);
+vex::optical Assembly::optical_sensor(PORT6);
 
 vex::task Assembly::optical_task;
 bool Assembly::color_stop_on = false;

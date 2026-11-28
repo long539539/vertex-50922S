@@ -1,5 +1,4 @@
 #include "vex.h"
-#include "motor_temps.h" 
 
 task UI;
 
@@ -12,6 +11,7 @@ static int run_UI() {
 }
 
 void pre_auton() {
+    assembly.lift_rotation.resetPosition();  // lift must be all the way down at program start
     for (int i = 0; i < 10 && !keep_vexos_timer; i++) {
         keep_vexos_timer = Competition.isFieldControl() || Competition.isCompetitionSwitch();
         task::sleep(50);
@@ -28,7 +28,6 @@ void pre_auton() {
     });
 
     default_constants();
-    assembly.lift_rotation.resetPosition();  // lift must be all the way down at program start
     assembly.optical_task = vex::task(Assembly::optical_loop);  // runs through auton and driver
     UI = task(run_UI);
 }
@@ -41,7 +40,6 @@ void auton(void) {
 
 void user_control(void) {
     while (chassis.calibrating) { task::sleep(50); }
-    start_motor_temp_display();
 
     // How you want your drivetrain to stop during driver
     chassis.set_brake_type(brakeType::coast);
@@ -55,6 +53,7 @@ void user_control(void) {
             // }
             chassis.control(drive_mode::SPLIT_ARCADE);
             assembly.control();
+
         }
         task::sleep(5);
     }

@@ -11,8 +11,8 @@ void default_constants() {
     chassis.set_control_constants(5, 10, 1.019, 5, 10, 1.019, 0.5);
 
     // Each constant set is in the form of (maxVoltage, kP, kI, kD, startI, slew).
-    chassis.set_drive_constants(10, 1.4, 0.025, 10.3, 3, 0);
-    chassis.set_heading_constants(10, .31, 0, 2.4, 0, 0);
+    chassis.set_drive_constants(10, 1.2, 0.027, 10.5, 3, 0);
+    chassis.set_heading_constants(10, .34, 0, 3.4, 2, 0);
     chassis.set_turn_constants(12, .4, .03, 3, 15, 0);
     chassis.set_swing_constants(12, .4, .01, 2.95, 15, 0);
 
@@ -28,6 +28,44 @@ void default_constants() {
 /* When creating autons with odometry, use a path planner, https://path.jerryio.com/.
 If your robot is not lining up with the points, double check you set up your odometry correctly */
 
+// ---------- RCL debug screen ----------
+// One line per sensor: raw distance, then the position that sensor says the robot is at.
+std::string rcl_sensor_line(vex::distance& d, RclSensor& s) {
+    if (!d.installed()) return "unplugged    ";
+    if (!d.isObjectDetected()) return "none    ";
+    double inches = d.objectDistance(vex::inches);
+    std::string text = to_string_float(inches, 1, false) + " in  ->  ";
+    if (inches > 50) return text + "too far    ";   // keep 50 the same as max range in rcl-config.cpp
+    auto c = s.getBotCoord(RclMain.getRclPose());
+    if (c.first == CoordType::X) return text + "X " + to_string_float(c.second, 2, false) + "    ";
+    if (c.first == CoordType::Y) return text + "Y " + to_string_float(c.second, 2, false) + "    ";
+    return text + "--    ";                          // not square to a wall, or blocked by an obstacle
+}
+
+// Shows live RCL numbers on the brain screen. Call it after RclMain.startTracking().
+void show_rcl_screen() {
+    console_scr->reset();
+    UI_select_scr(console_scr->get_console_screen());
+
+    console_scr->add("Odom: ", []() {
+        return "X " + to_string_float(chassis.get_X_position(), 2, false) +
+               "  Y " + to_string_float(chassis.get_Y_position(), 2, false) +
+               "  H " + to_string_float(chassis.get_absolute_heading(), 1, false) + "    ";
+    });
+    console_scr->add("RCL:  ", []() {
+        RclPose p = RclMain.getRclPose();
+        return "X " + to_string_float(p.x, 2, false) + "  Y " + to_string_float(p.y, 2, false) + "    ";
+    });
+    console_scr->add("Gap:  ", []() {
+        RclPose p = RclMain.getRclPose();
+        return "X " + to_string_float(p.x - chassis.get_X_position(), 2, false) +
+               "  Y " + to_string_float(p.y - chassis.get_Y_position(), 2, false) + "    ";
+    });
+    console_scr->add("Rear:  ", []() { return rcl_sensor_line(rear_dist, rear_rcl); });
+    console_scr->add("Left:  ", []() { return rcl_sensor_line(left_dist, left_rcl); });
+    console_scr->add("Right: ", []() { return rcl_sensor_line(right_dist, right_rcl); });
+}
+
 std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name) {
     if (get_name) return "blue left winpoint";
 
@@ -39,28 +77,42 @@ std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name
 
         return "";
     }
-    RclMain.startTracking(); 
-    
-    vex::task rcl_debug([]() {
-        auto dist = [](vex::distance& d) {
-            if (!d.installed()) return std::string("unplugged");
-            if (!d.isObjectDetected()) return std::string("none");
-            return to_string_float(d.objectDistance(vex::inches), 1) + " in";
-        };
-        while (true) {
-            RclPose p = RclMain.getRclPose();
-            print("odom (" + to_string_float(chassis.get_X_position(), 2) + ", " + to_string_float(chassis.get_Y_position(), 2) +
-                  ")   rcl (" + to_string_float(p.x, 2) + ", " + to_string_float(p.y, 2) + ")" +
-                  "   left " + dist(left_dist) + "   right " + dist(right_dist) + "   rear " + dist(rear_dist));
-            vex::task::sleep(250);
-        }
-        return 0;
-    });
 
-
-
+    assembly.lift_rotation.resetPosition();
     // //spin tthe toggle to alliance color
-    assembly.spin_until_color(750);
+    assembly.pto_piston.toggle();
+    assembly.spin_until_color(1500);
+    assembly.lift_to_stage_async(1, 1000);
+    chassis.drive_to_pose(-50, -20, 180, {.max_voltage = 10, .min_voltage = 4, .timeout = 2000});
+    assembly.score_macro(100);
+    wait(300, msec);
+    assembly.lift_to_stage_async(0, 1000);
+    chassis.drive_to_pose(-48, -7, 180, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.drive_to_pose(-26, -26, 135, {.max_voltage = 8, .min_voltage = 4, .timeout = 2000});
+    assembly.lift_to_stage_async(3, 1000);
+    wait(300, msec);
+    chassis.drive_to_pose(-54, -24, 270, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
+    assembly.lift_wait();
+    assembly.score_macro(50);
+    assembly.lift_to_stage_async(0, 1000);
+    chassis.drive_to_pose(-30, -24, 270, {.max_voltage = 12, .timeout = 1500});
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.drive_to_pose(-48, -48, 225, {.max_voltage = 8, .min_voltage = 4, .timeout = 2000});
+    assembly.lift_to_stage_async(5, 1000);
+    chassis.drive_to_pose(-48, -24, 0, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
+    assembly.lift_wait();
+    assembly.score_macro(50);
+    assembly.lift_to_stage_async(0, 1000);
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.drive_to_pose(-52, -58, 10, {.max_voltage = 12, .timeout = 1500});
+    chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
+    
+
+
+
+
+
     
 
 
@@ -296,6 +348,5 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
     
         return "";
     }
-   
     return "";
 }
