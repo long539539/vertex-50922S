@@ -67,7 +67,7 @@ mik::motor Assembly::claw_motor(PORT3, true, green_18_1, "claw_motor");
 
 /* Creating alternative vex devices in assembly */
 vex::rotation Assembly::lift_rotation(PORT15, false);
-vex::optical Assembly::optical_sensor(PORT6);
+vex::optical Assembly::optical_sensor(PORT7);
 
 vex::task Assembly::optical_task;
 bool Assembly::color_stop_on = false;

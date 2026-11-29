@@ -57,7 +57,7 @@ void Assembly::control() {
 
 // Lift height for each stage, in rotation sensor degrees. Stage 1 = bottom = 0
 static constexpr int lift_stage_count = 10;
-static constexpr double lift_stage_deg[lift_stage_count] = {30, 250, 280, 350, 460, 555, 650, 730, 1000, 1000};  // last two are the same so the lift doesn't try to go higher than it can
+static constexpr double lift_stage_deg[lift_stage_count] = {30, 250, 300, 350, 460, 555, 650, 735, 1200, 1300};  // last two are the same so the lift doesn't try to go higher than it can
 
 static constexpr double lift_kp = 0.25;            // volts per degree of error
 static constexpr double lift_max_volt = 12;       // going up
@@ -272,9 +272,21 @@ bool Assembly::sees_alliance_color() {
 int Assembly::optical_loop() {
     optical_sensor.setLight(ledState::on);
     optical_sensor.setLightPower(100);
-    optical_sensor.integrationTime(5); 
+    optical_sensor.integrationTime(5);
+
+    bool was_installed = optical_sensor.installed();
 
     while (true) {
+        // Re-send LED settings every loop: the sensor forgets them if it
+        // disconnects/reconnects, and a one-time call can get lost
+        bool is_installed = optical_sensor.installed();
+        if (is_installed && !was_installed) {
+            optical_sensor.integrationTime(5);   // restore after a reconnect
+        }
+        was_installed = is_installed;
+        optical_sensor.setLight(ledState::on);
+        optical_sensor.setLightPower(100);
+
         if (color_stop_on) {
             pto_piston.open();
             if (sees_alliance_color()) {
@@ -284,7 +296,7 @@ int Assembly::optical_loop() {
             }
         }
 
-        task::sleep(5);
+        task::sleep(10);
     }
     return 0;
 }

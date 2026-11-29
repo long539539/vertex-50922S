@@ -78,35 +78,77 @@ std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name
         return "";
     }
 
+    
     assembly.lift_rotation.resetPosition();
-    // //spin tthe toggle to alliance color
     assembly.pto_piston.toggle();
     assembly.spin_until_color(1500);
-    assembly.lift_to_stage_async(1, 1000);
-    chassis.drive_to_pose(-50, -20, 180, {.max_voltage = 10, .min_voltage = 4, .timeout = 2000});
-    assembly.score_macro(100);
-    wait(300, msec);
-    assembly.lift_to_stage_async(0, 1000);
-    chassis.drive_to_pose(-48, -7, 180, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    assembly.lift_to_stage(1, 1000);
+    chassis.drive_to_pose(-50, -24, 180, {.max_voltage = 10, .timeout = 2000});
+    assembly.score_macro(120);
+    chassis.drive_to_pose(-49, -7, 180, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    assembly.lift_to_stage_async(2, 1500);
     assembly.claw_motor.spin(fwd, 12, volt);
-    chassis.drive_to_pose(-26, -26, 135, {.max_voltage = 8, .min_voltage = 4, .timeout = 2000});
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-26, -25, 135, {.max_voltage = 10, .min_voltage = 3, .timeout = 2000});
     assembly.lift_to_stage_async(3, 1000);
-    wait(300, msec);
     chassis.drive_to_pose(-54, -24, 270, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
-    assembly.lift_wait();
-    assembly.score_macro(50);
-    assembly.lift_to_stage_async(0, 1000);
+    assembly.score_macro(80);
     chassis.drive_to_pose(-30, -24, 270, {.max_voltage = 12, .timeout = 1500});
+    assembly.lift_to_stage_async(0, 1500);
     assembly.claw_motor.spin(fwd, 12, volt);
-    chassis.drive_to_pose(-48, -48, 225, {.max_voltage = 8, .min_voltage = 4, .timeout = 2000});
+    chassis.drive_to_pose(-52, -49, 225, {.max_voltage = 10, .min_voltage = 3, .timeout = 2000});
     assembly.lift_to_stage_async(5, 1000);
     chassis.drive_to_pose(-48, -24, 0, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
     assembly.lift_wait();
-    assembly.score_macro(50);
-    assembly.lift_to_stage_async(0, 1000);
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-56, -58, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
     assembly.claw_motor.spin(fwd, 12, volt);
-    chassis.drive_to_pose(-52, -58, 10, {.max_voltage = 12, .timeout = 1500});
     chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
+
+    chassis.drive_to_pose(-61, -58, 270, {.max_voltage = 8, .timeout = 1000});
+    wait(300, msec);
+    chassis.drive_to_pose(-48, -56, 270, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.lift_to_stage_async(7, 1500);
+    chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-46, -27, 0, {.max_voltage = 8, .timeout = 1000});
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-53, -58, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
+
+    chassis.drive_to_pose(-58.5, -58, 270, {.max_voltage = 8, .timeout = 1000});
+    wait(300, msec);
+    chassis.drive_to_pose(-48, -56, 270, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
+    assembly.lift_to_stage(9, 2000);
+    chassis.drive_to_pose(-44, -27, 0, {.max_voltage = 4, .timeout = 2000});
+    assembly.claw_motor.spin(fwd, -12, volt);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-52, -58, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
+
+    chassis.drive_to_pose(-57, -58, 270, {.max_voltage = 8, .timeout = 1000});
+    wait(500, msec);
+    chassis.drive_to_pose(-48, -48, 225, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.lift_to_stage_async(1, 2000);
+    chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-24, -48, 90, {.max_voltage = 8, .timeout = 1000});
+    assembly.score_macro(120);
+    chassis.drive_to_pose(-48, -48, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    assembly.lift_to_stage_async(1, 1500);
+    assembly.claw_motor.spin(fwd, 12, volt);
+    assembly.lift_to_stage_async(0, 1500);
+
+
+
+
+
+
+
+
     
 
 
@@ -115,48 +157,6 @@ std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name
 
     
 
-
-    // //score first pin
-    // chassis.drive_to_pose(-50, -22, 180, {.max_voltage = 12, .wait = false, .timeout = 2000});
-    // assembly.lift_to_stage(1); 
-    // chassis.wait();
-    // assembly.score_macro(100);
-    // chassis.drive_to_pose(-47, -7, 180, {.max_voltage = 12, .wait = false});
-    // assembly.lift_to_stage(0);
-    // chassis.wait();
-
-    // //Pick up the pin/cup
-    // chassis.drive_to_pose(-30, -23, 135, {.min_voltage = 4, .max_voltage = 12, .exit_error = 4, .timeout = 1500});
-    // chassis.stop_drive(brakeType::hold);
-    // assembly.claw_piston.toggle();
-    // wait(300, msec);
-
-    // //Score the pin/cup and run to a safe position to turn
-    // chassis.drive_to_pose(-54, -22, 270, {.max_voltage = 12, .wait = false, .timeout = 1500, .direction = fwd});
-    // assembly.lift_to_stage(3); 
-    // chassis.wait();
-    // assembly.score_macro(100);
-    // chassis.drive_to_pose(-30, -22, 270, {.max_voltage = 12, .wait = false});
-    // assembly.lift_to_stage(0);
-    // chassis.wait();
-
-    // //Pick up the pin/cup
-    // chassis.drive_to_pose(-60, -54, 225, {.min_voltage = 4, .max_voltage = 12, .exit_error = 4, .timeout = 1500});
-    // chassis.stop_drive(brakeType::hold);
-    // assembly.claw_piston.toggle();
-    // wait(300, msec);
-
-    // //Score the pin/cup 
-    // chassis.drive_to_pose(-50, -20, 0, {.max_voltage = 12, .wait = false, .timeout = 1500, .direction = fwd});
-    // assembly.lift_to_stage(5); 
-    // chassis.wait();
-    // assembly.score_macro(100);
-
-    // //Drive and turn to a position so that we can easily load pin/cup
-    // chassis.drive_to_pose(-51, -57, 0, {.max_voltage = 12, .wait = false, .timeout = 1500});
-    // assembly.lift_to_stage(0);
-    // chassis.wait();
-	// chassis.turn_to_angle(270);
     
     return "";
 }
