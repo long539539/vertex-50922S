@@ -305,7 +305,7 @@ void Chassis::split_arcade_curved() {
     float throttle = vex::controller(vex::primary).Axis3.value();
     float turn = vex::controller(vex::primary).Axis1.value();
     throttle = std::round(curve(throttle, constants.control_throttle_deadband, constants.control_throttle_min_output, constants.control_throttle_curve_gain) * 1);
-    turn = std::round(curve(turn, constants.control_turn_deadband, constants.control_turn_min_output, constants.control_turn_curve_gain) * 0.9);
+    turn = std::round(curve(turn, constants.control_turn_deadband, constants.control_turn_min_output, constants.control_turn_curve_gain) * 1);
     if (std::fabs(throttle) + std::fabs(turn) > 100) {
         float raw_turn = turn;
         float raw_throttle = throttle;

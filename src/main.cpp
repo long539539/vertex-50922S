@@ -47,10 +47,6 @@ void user_control(void) {
     while (true) {
         if (!control_disabled()) {
             // Add your user control code here
-            
-            // if (!assembly.anti_tip_step()) {
-            //     chassis.control(drive_mode::SPLIT_ARCADE);
-            // }
             chassis.control(drive_mode::SPLIT_ARCADE);
             assembly.control();
 
