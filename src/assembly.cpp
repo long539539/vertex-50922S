@@ -293,8 +293,8 @@ bool Assembly::sees_alliance_color() {
     if (auton_scr->get_alliance_color() == mik::alliance_colors::RED) {
         return hue >= 350 || hue <= 10;    // red
     }
-    // return hue >= 190 && hue <= 250;    // blue
-    return hue >= 350 || hue <= 10;     //red
+    return hue >= 190 && hue <= 250;    // blue
+    // return hue >= 350 || hue <= 10;     //red
 }
 
 // Runs the whole match (started in pre_auton). While color_stop_on is true,
