@@ -1,6 +1,5 @@
 #include "vex.h"
 #include <deque>
-static bool lift_auto_on = false;                    // true while the Up macro is running
 // static constexpr double lift_auto_target_deg = 1000; //190;  // where the Up macro sends the lift
 static double pto_closed_at = -100000;   // when the PTO last closed; big negative = no wait at startup
 
@@ -33,21 +32,16 @@ void Assembly::control() {
     claw_control();
     extension_piston_control();
 
-    // if (Controller.ButtonUp.pressing()) {
-    //     lift_auto_on = true;      // start the macro
-    //     color_stop_on = false;    // keep the optical task from opening the PTO mid-lift
-    // }
-
     if (Controller.ButtonL1.pressing() || Controller.ButtonL2.pressing()) {
         color_stop_on = false;
         lift_control();
-    } else if (lift_auto_on) {
-        lift_auto_step();  
     } else {
         cascade_motors.stop(brakeType::hold);
         toggle_motor_control();
     }
-    
+
+
+    // lift_stage_control();
 
 }
 
@@ -89,6 +83,42 @@ void Assembly::lift_control() {
         toggle_motor.stop(brakeType::hold);
     }
 }
+
+// Driver: tap L1 = lift up one stage, tap L2 = lift down one stage
+void Assembly::lift_stage_control() {
+    static int stages[] = {0, 1, 3, 5, 7, 9};   // spots in lift_stage_deg the driver uses
+    static int i = 0;                           // which one the lift is going to (0 = bottom)
+    static bool moving = false;
+    static bool l1_was = false;
+    static bool l2_was = false;
+
+    bool l1 = Controller.ButtonL1.pressing();
+    bool l2 = Controller.ButtonL2.pressing();
+    if (l1 && !l1_was && i < 5) { i++; moving = true; }   // L1 tapped: up one stage
+    if (l2 && !l2_was && i > 0) { i--; moving = true; }   // L2 tapped: down one stage
+    l1_was = l1;
+    l2_was = l2;
+
+    double error = lift_stage_deg[stages[i]] - lift_rotation.position(deg);
+    if (std::abs(error) < lift_tolerance_deg) moving = false;   // made it
+
+    if (!moving) {                       // at the stage: hold it, and let B / Down use toggle_motor
+        cascade_motors.stop(brakeType::hold);
+        toggle_motor_control();
+        return;
+    }
+
+    color_stop_on = false;
+    if (pto_piston.state()) {            // PTO was open: close it and start the 150ms wait
+        pto_piston.close();
+        pto_closed_at = Brain.Timer.time(msec);
+    }
+    double volts = clamp(error * lift_kp, -lift_down_max_volt, lift_max_volt);
+    cascade_motors.spin(fwd, volts, volt);
+    if (Brain.Timer.time(msec) - pto_closed_at >= 150) toggle_motor.spin(fwd, volts, volt);
+    else toggle_motor.stop(brakeType::coast);   // let the PTO gears mesh first
+}
+
 
 
 // Auton: moves the lift to a stage (1 = bottom, 8 = top) and waits until it gets there.
