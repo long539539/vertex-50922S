@@ -47,7 +47,15 @@ void user_control(void) {
     while (true) {
         if (!control_disabled()) {
             // Add your user control code here
-            chassis.control(drive_mode::SPLIT_ARCADE);
+            if (Controller.ButtonY.pressing()) {
+                // Auto grab: same split arcade, but full stick = 8 volts
+                const float limit = 8;
+                float throttle = deadband(Controller.Axis3.value(), 5) / 100.0 * limit;
+                float turn     = deadband(Controller.Axis1.value(), 5) * 0.6 / 100.0 * limit;
+                chassis.drive_with_voltage(clamp(throttle + turn, -limit, limit), clamp(throttle - turn, -limit, limit));
+            } else {
+                chassis.control(drive_mode::SPLIT_ARCADE);
+            }
             assembly.control();
 
         }

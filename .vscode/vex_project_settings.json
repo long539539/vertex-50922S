@@ -1,6 +1,6 @@
 {
 	"project": {
-		"name": "left_blue",
+		"name": "Blue_left",
 		"slot": 1,
 		"description": "mikLib-v2.0             Press X to hide auton selector",
 		"platform": "V5",

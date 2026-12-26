@@ -17,12 +17,12 @@ void default_constants() {
     chassis.set_swing_constants(12, .4, .01, 2.95, 15, 0);
 
     // Each exit condition set is in the form of (settle_error, settle_time, timeout).
-    chassis.set_turn_exit_conditions(1, 200, 3000);
-    chassis.set_drive_exit_conditions(2, 200, 5000);
-    chassis.set_swing_exit_conditions(1, 200, 3000);
+    chassis.set_turn_exit_conditions(1, 100, 1500);
+    chassis.set_drive_exit_conditions(2, 100, 5000);
+    chassis.set_swing_exit_conditions(1, 100, 3000);
 
     constants.boomerang_lead = .5;
-    constants.boomerang_drift = 2;
+    constants.boomerang_drift = 4;
 }
 
 /* When creating autons with odometry, use a path planner, https://path.jerryio.com/.
@@ -42,7 +42,7 @@ std::string rcl_sensor_line(vex::distance& d, RclSensor& s) {
     return text + "--    ";                          // not square to a wall, or blocked by an obstacle
 }
 
-// Shows live RCL numbers on the brain screen. Call it after RclMain.startTracking().
+// // Shows live RCL numbers on the brain screen. Call it after RclMain.startTracking().
 void show_rcl_screen() {
     console_scr->reset();
     UI_select_scr(console_scr->get_console_screen());
@@ -77,61 +77,128 @@ std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name
 
         return "";
     }
-    
-    assembly.lift_rotation.resetPosition();
-    assembly.claw_motor.spin(fwd, 12, volt);
-    assembly.pto_piston.toggle();
-    assembly.spin_until_color(1500);
-    assembly.lift_to_stage_async(1, 1000);
-    chassis.drive_to_pose(-49, -27, 180, {.max_voltage = 12, .timeout = 2000});
-    assembly.score_macro(120);
-    chassis.drive_to_pose(-49, -7, 180, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
-    assembly.lift_to_stage_async(2, 1500);
-    assembly.claw_motor.spin(fwd, 12, volt);
-    assembly.lift_to_stage_async(0, 1500);
-    chassis.drive_to_pose(-62, -20, 2250, {.max_voltage = 12, .min_voltage = 4, .timeout = 1500});
-    chassis.drive_to_pose(-58, -38, 0, {.max_voltage = 12, .timeout = 2000});
-    assembly.lift_to_stage_async(3, 1000);
+    RclMain.startTracking(); 
+    show_rcl_screen();
+    chassis.drive_to_point(-48, 0, {.max_voltage = 12, .timeout = 2000});
 
-
-
-
-    // chassis.drive_to_pose(-23, -26, 135, {.max_voltage = 10, .min_voltage = 4, .timeout = 2000});
+    // assembly.lift_rotation.resetPosition();
+    // assembly.claw_motor.spin(fwd, 12, volt);
+    // assembly.pto_piston.toggle();
+    // assembly.spin_until_color(1500);
+    // assembly.lift_to_stage_async(1, 1000);
+    // chassis.drive_to_pose(-49, -27, 180, {.max_voltage = 12, .timeout = 2000});
+    // assembly.score_macro(120);
+    // chassis.drive_to_pose(-49, -7, 180, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    // assembly.lift_to_stage_async(2, 1500);
+    // assembly.claw_motor.spin(fwd, 12, volt);
+    // assembly.lift_to_stage_async(0, 1500);
+    // chassis.drive_to_pose(-24, -26, 135, {.max_voltage = 10, .min_voltage = 3, .timeout = 2000});
     // assembly.lift_to_stage_async(3, 1000);
-    // chassis.drive_to_pose(-48, -23, 270, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
+    // chassis.drive_to_pose(-48, -22, 270, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
     // assembly.score_macro(80);
     // chassis.drive_to_pose(-30, -24, 270, {.max_voltage = 12, .timeout = 1500});
     // assembly.lift_to_stage_async(0, 1500);
     // assembly.claw_motor.spin(fwd, 12, volt);
-    // chassis.drive_to_pose(-50, -47, 225, {.max_voltage = 10, .min_voltage = 4, .timeout = 2000});
+    // chassis.drive_to_pose(-50, -46, 225, {.max_voltage = 10, .min_voltage = 3, .timeout = 2000});
     // assembly.lift_to_stage_async(5, 1000);
     // chassis.drive_to_pose(-49, -24, 0, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
     // assembly.lift_wait();
     // assembly.score_macro(80);
     // assembly.lift_to_stage_async(0, 1500);
-    // chassis.drive_to_pose(-54, -54, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    // chassis.drive_to_pose(-54, -53, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
     // assembly.claw_motor.spin(fwd, 12, volt);
     // chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
 
+    // //loader
+    // chassis.drive_to_pose(-60, -53, 270, {.max_voltage = 8, .timeout = 1000});
+    // wait(300, msec);
+    // chassis.drive_to_pose(-46, -53, 270, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    // assembly.lift_to_stage_async(7, 1500);
+    // chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
+    // chassis.drive_to_pose(-45, -26, 0, {.max_voltage = 8, .timeout = 1000});
+    // assembly.score_macro(80);
+    // assembly.lift_to_stage_async(0, 1500);
+    // chassis.drive_to_pose(-50, -53, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    // assembly.claw_motor.spin(fwd, 12, volt);
+    // chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
 
+    // chassis.drive_to_pose(-58, -53, 270, {.max_voltage = 8, .timeout = 1000});
+    // wait(250, msec);
+    // chassis.drive_to_pose(-44, -53, 270, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    // assembly.lift_to_stage_async(9, 2000);
+    // chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
+    // chassis.drive_to_pose(-43, -26, 0, {.max_voltage = 5, .timeout = 2000});
+    // assembly.claw_motor.spin(fwd, -12, volt);
+    // assembly.lift_to_stage_async(0, 1500);
+    // chassis.drive_to_pose(-48, -54, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    // assembly.claw_motor.spin(fwd, 12, volt);
+    // chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
 
+    // //second goal
+    // chassis.drive_to_pose(-58, -54, 270, {.max_voltage = 8, .timeout = 1000});
+    // wait(400, msec);
+    // chassis.drive_to_pose(-44, -48, 225, {.max_voltage = 12, .timeout = 1500});
+    // assembly.lift_to_stage_async(1, 2000);
+    // chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    // chassis.drive_to_pose(-22, -45, 90, {.max_voltage = 8, .timeout = 1000});
+    // assembly.score_macro(120);
+    // chassis.drive_to_pose(-44, -44, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    // chassis.reset_axis(rear_sensor,left_wall,5);
+    // chassis.reset_axis(right_sensor,bottom_wall,5);
+    // assembly.lift_to_stage_async(1, 1500);
+    // assembly.claw_motor.spin(fwd, 12, volt);
+    // assembly.lift_to_stage_async(0, 1500);
 
+    // chassis.drive_to_pose(-58, -56, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
+    // wait(250, msec);
+    // chassis.drive_to_pose(-44, -48, 225, {.max_voltage = 12, .timeout = 1500});
+    // assembly.lift_to_stage_async(3, 2000);
+    // chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    // chassis.drive_to_pose(-22, -46, 90, {.max_voltage = 8, .timeout = 1000});
+    // assembly.score_macro(80);
+    // assembly.lift_to_stage_async(0, 1500);    
+    // chassis.drive_to_pose(-44, -44, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    // chassis.reset_axis(rear_sensor,left_wall,5);
+    // chassis.reset_axis(right_sensor,bottom_wall,5);
+    // assembly.claw_motor.spin(fwd, 12, volt);
 
-    
+    // chassis.drive_to_pose(-58, -56, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
+    // wait(250, msec);
+    // chassis.drive_to_pose(-44, -48, 225, {.max_voltage = 12, .timeout = 1500});
+    // assembly.lift_to_stage_async(5, 2000);
+    // chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    // chassis.drive_to_pose(-22, -46, 90, {.max_voltage = 8, .timeout = 1000});
+    // assembly.score_macro(80);
+    // assembly.lift_to_stage_async(0, 1500);    
+    // chassis.drive_to_pose(-44, -44, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    // chassis.reset_axis(rear_sensor,left_wall,5);
+    // chassis.reset_axis(right_sensor,bottom_wall,5);
+    // assembly.claw_motor.spin(fwd, 12, volt);
 
+    // chassis.drive_to_pose(-61, -56, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
+    // wait(250, msec);
+    // chassis.drive_to_pose(-44, -48, 225, {.max_voltage = 12, .timeout = 1500});
+    // assembly.lift_to_stage_async(7, 2000);
+    // chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    // chassis.drive_to_pose(-24, -46, 90, {.max_voltage = 8, .timeout = 1000});
+    // assembly.score_macro(80);
+    // assembly.lift_to_stage_async(0, 1500);    
+    // chassis.drive_to_pose(-44, -44, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    // chassis.reset_axis(rear_sensor,left_wall,5);
+    // chassis.reset_axis(right_sensor,bottom_wall,5);
+    // assembly.claw_motor.spin(fwd, 12, volt);
 
+    // //toggle + mid
+    // chassis.drive_to_pose(-61, -56, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
+    // wait(400, msec);
+    // chassis.drive_to_pose(10, -57, 270, {.max_voltage = 12, .timeout = 2500, .direction = reverse});
+    // chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
+    // chassis.drive_to_pose(10, -62, 0, {.max_voltage = 12, .timeout = 700, .direction = reverse});
+    // assembly.spin_until_color(1500);
+    // assembly.lift_to_stage_async(4, 1000);
+    // chassis.drive_to_pose(5, 0, 330, {.max_voltage = 12, .timeout = 1500});
+    // assembly.score_macro(120);
 
-
-
-
-
-    
-
-
-
-
-
-    
 
     
     return "";
@@ -324,122 +391,124 @@ std::string skills(bool calibrate, auto_variation var, bool get_name) {
     
         return "";
     }
-    // assembly.lift_rotation.resetPosition();
-    // assembly.claw_motor.spin(fwd, 12, volt);
-    // assembly.pto_piston.toggle();
-    // assembly.spin_until_color(1500);
-    // assembly.lift_to_stage_async(1, 1000);
-    // chassis.drive_to_pose(-49, -27, 180, {.max_voltage = 12, .timeout = 2000});
-    // assembly.score_macro(120);
-    // chassis.drive_to_pose(-49, -7, 180, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
-    // assembly.lift_to_stage_async(2, 1500);
-    // assembly.claw_motor.spin(fwd, 12, volt);
-    // assembly.lift_to_stage_async(0, 1500);
-    // chassis.drive_to_pose(-23, -26, 135, {.max_voltage = 10, .min_voltage = 4, .timeout = 2000});
-    // assembly.lift_to_stage_async(3, 1000);
-    // chassis.drive_to_pose(-48, -23, 270, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
-    // assembly.score_macro(80);
-    // chassis.drive_to_pose(-30, -24, 270, {.max_voltage = 12, .timeout = 1500});
-    // assembly.lift_to_stage_async(0, 1500);
-    // assembly.claw_motor.spin(fwd, 12, volt);
-    // chassis.drive_to_pose(-50, -47, 225, {.max_voltage = 10, .min_voltage = 4, .timeout = 2000});
-    // assembly.lift_to_stage_async(5, 1000);
-    // chassis.drive_to_pose(-49, -24, 0, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
-    // assembly.lift_wait();
-    // assembly.score_macro(80);
-    // assembly.lift_to_stage_async(0, 1500);
-    // chassis.drive_to_pose(-54, -54, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
-    // assembly.claw_motor.spin(fwd, 12, volt);
-    // chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
+    assembly.lift_rotation.resetPosition();
+    assembly.claw_motor.spin(fwd, 12, volt);
+    assembly.pto_piston.toggle();
+    assembly.spin_until_color(1500);
+    assembly.lift_to_stage_async(1, 1000);
+    chassis.drive_to_pose(-49, -27, 180, {.max_voltage = 12, .timeout = 2000});
+    assembly.score_macro(120);
+    chassis.drive_to_pose(-49, -7, 180, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    assembly.lift_to_stage_async(2, 1500);
+    assembly.claw_motor.spin(fwd, 12, volt);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-23.5, -26, 135, {.max_voltage = 10, .min_voltage = 4, .timeout = 2000});
+    assembly.lift_to_stage_async(3, 1000);
+    chassis.drive_to_pose(-48, -23, 270, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
+    assembly.score_macro(80);
+    chassis.drive_to_pose(-30, -24, 270, {.max_voltage = 12, .timeout = 1500});
+    assembly.lift_to_stage_async(0, 1500);
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.drive_to_pose(-50, -46, 225, {.max_voltage = 10, .min_voltage = 4, .timeout = 2000});
+    assembly.lift_to_stage_async(5, 1000);
+    chassis.drive_to_pose(-49, -24, 0, {.max_voltage = 10, .timeout = 1500, .direction = fwd});
+    assembly.lift_wait();
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-54, -54, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
 
-    // //loader
-    // chassis.drive_to_pose(-62, -55, 270, {.max_voltage = 8, .timeout = 1000});
-    // wait(300, msec);
-    // chassis.drive_to_pose(-48, -55, 270, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
-    // assembly.lift_to_stage_async(7, 1500);
-    // chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
-    // chassis.drive_to_pose(-48, -26, 0, {.max_voltage = 8, .timeout = 1000});
-    // assembly.score_macro(80);
-    // assembly.lift_to_stage_async(0, 1500);
-    // chassis.drive_to_pose(-52, -56, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
-    // assembly.claw_motor.spin(fwd, 12, volt);
-    // chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
+    //loader
+    chassis.drive_to_pose(-60, -55, 270, {.max_voltage = 8, .timeout = 1000});
+    wait(300, msec);
+    chassis.drive_to_pose(-46, -55, 270, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.lift_to_stage_async(7, 1500);
+    chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-45, -26, 0, {.max_voltage = 8, .timeout = 1000});
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-50, -55, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
 
-    // chassis.drive_to_pose(-62, -56, 270, {.max_voltage = 8, .timeout = 1000});
-    // wait(250, msec);
-    // chassis.drive_to_pose(-48, -56, 270, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
-    // assembly.lift_to_stage_async(9, 2000);
-    // chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
-    // chassis.drive_to_pose(-48, -26, 0, {.max_voltage = 5, .timeout = 2000});
-    // assembly.claw_motor.spin(fwd, -12, volt);
-    // assembly.lift_to_stage_async(0, 1500);
-    // chassis.drive_to_pose(-51, -58, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
-    // assembly.claw_motor.spin(fwd, 12, volt);
-    // chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-58, -55, 270, {.max_voltage = 8, .timeout = 1000});
+    wait(250, msec);
+    chassis.drive_to_pose(-44, -55, 270, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.lift_to_stage_async(9, 2000);
+    chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-43, -26, 0, {.max_voltage = 5, .timeout = 2000});
+    assembly.claw_motor.spin(fwd, -12, volt);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-48, -55, 10, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500});
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.turn_to_angle(270, {.max_voltage = 12, .timeout = 1500});
 
-    // //second goal
-    // chassis.drive_to_pose(-62, -57, 270, {.max_voltage = 8, .timeout = 1000});
-    // wait(400, msec);
-    // chassis.drive_to_pose(-48, -48, 225, {.max_voltage = 12, .timeout = 1500});
-    // assembly.lift_to_stage_async(1, 2000);
-    // chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
-    // chassis.drive_to_pose(-26, -48, 90, {.max_voltage = 8, .timeout = 1000});
-    // assembly.score_macro(120);
-    // chassis.drive_to_pose(-48, -48, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
-    // chassis.reset_axis(rear_sensor,left_wall,5);
-    // chassis.reset_axis(right_sensor,bottom_wall,5);
-    // assembly.lift_to_stage_async(1, 1500);
-    // assembly.claw_motor.spin(fwd, 12, volt);
-    // assembly.lift_to_stage_async(0, 1500);
+    //second goal
+    chassis.drive_to_pose(-58, -55, 270, {.max_voltage = 8, .timeout = 1000});
+    wait(400, msec);
+    chassis.drive_to_pose(-44, -48, 225, {.max_voltage = 12, .timeout = 1500});
+    assembly.lift_to_stage_async(1, 2000);
+    chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-22, -45, 90, {.max_voltage = 8, .timeout = 1000});
+    assembly.score_macro(120);
+    chassis.drive_to_pose(-44, -44, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    chassis.reset_axis(rear_sensor,left_wall,5);
+    chassis.reset_axis(right_sensor,bottom_wall,5);
+    assembly.lift_to_stage_async(1, 1500);
+    assembly.claw_motor.spin(fwd, 12, volt);
+    assembly.lift_to_stage_async(0, 1500);
 
-    // chassis.drive_to_pose(-62, -57, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
-    // wait(250, msec);
-    // chassis.drive_to_pose(-48, -48, 225, {.max_voltage = 12, .timeout = 1500});
-    // assembly.lift_to_stage_async(3, 2000);
-    // chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
-    // chassis.drive_to_pose(-26, -48, 90, {.max_voltage = 8, .timeout = 1000});
-    // assembly.score_macro(80);
-    // assembly.lift_to_stage_async(0, 1500);    
-    // chassis.drive_to_pose(-48, -48, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
-    // chassis.reset_axis(rear_sensor,left_wall,5);
-    // chassis.reset_axis(right_sensor,bottom_wall,5);
-    // assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.drive_to_pose(-58, -55, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
+    wait(250, msec);
+    chassis.drive_to_pose(-44, -48, 225, {.max_voltage = 12, .timeout = 1500});
+    assembly.lift_to_stage_async(3, 2000);
+    chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-22, -46, 90, {.max_voltage = 8, .timeout = 1000});
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);    
+    chassis.drive_to_pose(-44, -44, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    chassis.reset_axis(rear_sensor,left_wall,5);
+    chassis.reset_axis(right_sensor,bottom_wall,5);
+    assembly.claw_motor.spin(fwd, 12, volt);
 
-    // chassis.drive_to_pose(-62, -58, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
-    // wait(250, msec);
-    // chassis.drive_to_pose(-48, -48, 225, {.max_voltage = 12, .timeout = 1500});
-    // assembly.lift_to_stage_async(5, 2000);
-    // chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
-    // chassis.drive_to_pose(-26, -48, 90, {.max_voltage = 8, .timeout = 1000});
-    // assembly.score_macro(80);
-    // assembly.lift_to_stage_async(0, 1500);    
-    // chassis.drive_to_pose(-48, -48, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
-    // chassis.reset_axis(rear_sensor,left_wall,5);
-    // chassis.reset_axis(right_sensor,bottom_wall,5);
-    // assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.drive_to_pose(-58, -55, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
+    wait(250, msec);
+    chassis.drive_to_pose(-44, -48, 225, {.max_voltage = 12, .timeout = 1500});
+    assembly.lift_to_stage_async(5, 2000);
+    chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-22, -46, 90, {.max_voltage = 8, .timeout = 1000});
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);    
+    chassis.drive_to_pose(-44, -44, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    chassis.reset_axis(rear_sensor,left_wall,5);
+    chassis.reset_axis(right_sensor,bottom_wall,5);
+    assembly.claw_motor.spin(fwd, 12, volt);
 
-    // chassis.drive_to_pose(-62, -58, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
-    // wait(250, msec);
-    // chassis.drive_to_pose(-48, -48, 225, {.max_voltage = 12, .timeout = 1500});
-    // assembly.lift_to_stage_async(7, 2000);
-    // chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
-    // chassis.drive_to_pose(-30, -48, 90, {.max_voltage = 8, .timeout = 1000});
-    // assembly.score_macro(80);
-    // assembly.lift_to_stage_async(0, 1500);    
-    // chassis.drive_to_pose(-48, -48, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
-    // chassis.reset_axis(rear_sensor,left_wall,5);
-    // chassis.reset_axis(right_sensor,bottom_wall,5);
-    // assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.drive_to_pose(-58, -55, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
+    wait(250, msec);
+    chassis.drive_to_pose(-44, -48, 225, {.max_voltage = 12, .timeout = 1500});
+    assembly.lift_to_stage_async(7, 2000);
+    chassis.turn_to_angle(90, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(-24, -46, 90, {.max_voltage = 8, .timeout = 1000});
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);    
+    chassis.drive_to_pose(-44, -44, 90, {.max_voltage = 12, .timeout = 1500, .direction = reverse});
+    chassis.reset_axis(rear_sensor,left_wall,5);
+    chassis.reset_axis(right_sensor,bottom_wall,5);
+    assembly.claw_motor.spin(fwd, 12, volt);
 
-    // //toggle + mid
-    // chassis.drive_to_pose(-63, -58, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
-    // wait(400, msec);
-    // chassis.drive_to_pose(6, -58, 270, {.max_voltage = 12, .timeout = 2500, .direction = reverse});
-    // chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
-    // chassis.drive_to_pose(6, -64, 0, {.max_voltage = 12, .timeout = 500, .direction = reverse});
-    // assembly.spin_until_color(1500);
-    // assembly.lift_to_stage_async(4, 1000);
-    // chassis.drive_to_pose(0, 0, 330, {.max_voltage = 12, .timeout = 1500});
-    // assembly.score_macro(120);
+    //toggle + mid
+    chassis.drive_to_pose(-58, -55, 270, {.max_voltage = 8, .timeout = 2000, .direction = fwd});
+    wait(400, msec);
+    chassis.drive_to_pose(12, -57, 270, {.max_voltage = 12, .timeout = 2500, .direction = reverse});
+    chassis.turn_to_angle(0, {.max_voltage = 12, .timeout = 1500});
+    chassis.drive_to_pose(12, -62, 0, {.max_voltage = 12, .timeout = 700, .direction = reverse});
+    assembly.spin_until_color(1500);
+    assembly.lift_to_stage_async(4, 1000);
+    chassis.drive_to_pose(6, 0, 330, {.max_voltage = 12, .timeout = 1500});
+    assembly.score_macro(120);
+
+
     return "";
 }

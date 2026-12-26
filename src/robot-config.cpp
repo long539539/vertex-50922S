@@ -8,15 +8,13 @@ vex::controller Controller;
 Chassis chassis(
     // Left drivetrain motors (left/right is looking from behind the robot)
     mik::motor_group({
-        mik::motor(PORT13, true, blue_6_1, "left front motor"), // For holonomic drivetrains, you must include "front" and "back" for the motor names
-        mik::motor(PORT12, true, blue_6_1, "left middle motor"),
-        mik::motor(PORT11, true, green_18_1, "left back motor"),
+        mik::motor(PORT18, true, blue_6_1, "left front motor"), // For holonomic drivetrains, you must include "front" and "back" for the motor names
+        mik::motor(PORT17, true, blue_6_1, "left back motor"),
     }),
     // Right drivetrain motors
     mik::motor_group({
-        mik::motor(PORT18, false, blue_6_1, "right front motor"),
-        mik::motor(PORT19, false, blue_6_1, "right middle motor"),
-        mik::motor(PORT20, false, green_18_1, "right back motor"),
+        mik::motor(PORT20, false, blue_6_1, "right front motor"),
+        mik::motor(PORT19, false, blue_6_1, "right back motor"),
     }),
 	
     PORT16,  // Inertial sensor port
@@ -52,21 +50,22 @@ Chassis chassis(
 
 /* Creating a motor group in assembly */
 mik::motor_group Assembly::cascade_motors({
-	mik::motor(PORT1, false, green_18_1, "right_lift"),
-	mik::motor(PORT5, true,green_18_1, "left_lift"),
+	mik::motor(PORT1, true, green_18_1, "right_lift"),
+	mik::motor(PORT5, false,green_18_1, "left_lift"),
 });
 
 /* Creating upper intake motor in assembly */
-mik::motor Assembly::toggle_motor(PORT2, false, green_18_1, "toggle_motor");
+mik::motor Assembly::toggle_motor(PORT2, true, green_18_1, "toggle_motor");
 
 /* Creating pistons in assembly */
-mik::piston Assembly::pto_piston(PORT_E);
-mik::piston Assembly::extension_piston(PORT_D);
-mik::motor Assembly::claw_motor(PORT3, true, green_18_1, "claw_motor");
+mik::piston Assembly::pto_piston(PORT_F);
+mik::piston Assembly::extension_piston(PORT_E);
+mik::motor Assembly::claw_motor(PORT3, false, green_18_1, "claw_motor");
+vex::distance Assembly::claw_distance(PORT15);      // CHANGE to your port
 
 
 /* Creating alternative vex devices in assembly */
-vex::rotation Assembly::lift_rotation(PORT15, false);
+vex::rotation Assembly::lift_rotation(PORT7, true);
 vex::optical Assembly::optical_sensor(PORT7);
 
 vex::task Assembly::optical_task;
