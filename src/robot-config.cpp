@@ -17,20 +17,20 @@ Chassis chassis(
         mik::motor(PORT19, false, blue_6_1, "right back motor"),
     }),
 	
-    PORT16,  // Inertial sensor port
-    353.2,    // Inertial scale (rotation reading after a full 360° turn)
+    PORT12,  // Inertial sensor port
+    353.3,    // Inertial scale (rotation reading after a full 360° turn)
 	false,  // Forces inertial sensor to recalibrate until it is within minimum threshold of 0.05 deg for 1 second
 	
     2.75,   // Drivetrain wheel diameter (in). Negative flips direction.
     450,    // Drivetrain RPM. Cartridge * gear ratio, (Ex: 600 * (36/48) = 450).
 
-    PORT17,  // Forward tracker port. PORT0 if unused. Accepts "PORT_A"
+    PORT14,  // Forward tracker port. PORT0 if unused. Accepts "PORT_A"
     2,      // Forward tracker wheel diameter (in). Negative flips direction. Pushing robot forward at 0° should increase Y
-    -1.292,      // Forward tracker center distance (in). Positive = right of center, negative = left.
+    -1.025,      // Forward tracker center distance (in). Positive = right of center, negative = left.
 
-    PORT0,  // Sideways tracker port. PORT0 if unused. Accepts "PORT_A"
-    -2,     // Sideways tracker wheel diameter (in). Negative flips direction. Pushing robot right at 0° should increase X
-    0,      // Sideways tracker center distance (in). Positive = behind center, negative = in front.
+    PORT16,  // Sideways tracker port. PORT0 if unused. Accepts "PORT_A"
+    2,     // Sideways tracker wheel diameter (in). Negative flips direction. Pushing robot right at 0° should increase X
+    -1.25,      // Sideways tracker center distance (in). Positive = behind center, negative = in front.
 
     // Distance sensors mounted on a face of the robot
     mik::distance_reset({
@@ -40,8 +40,8 @@ Chassis chassis(
             0.5,             // X offset from tracking center (in). Positive = right of center, negative = left. 
             0.25              // Y offset from tracking center (in). Positive = in front of center, negative = behind.
         ),
-        mik::distance(PORT9, left_sensor, -4.8, -4.25),
-		mik::distance(PORT10, right_sensor, 4.8, -4.25),
+        mik::distance(PORT9, left_sensor, -4.8, -4.15),
+		mik::distance(PORT10, right_sensor, 4.8, -4.15),
 
     })
 );

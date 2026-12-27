@@ -309,7 +309,7 @@ void Assembly::claw_control() {
     if (auto_grab_on) {
         // auto_grab_check is running the claw motor, leave it alone
     } else if (Controller.ButtonR1.pressing() || Controller.ButtonR2.pressing()) {
-        claw_motor.spin(fwd, -12, volt);       // -12 V while held
+        claw_motor.spin(fwd, -8, volt);       // -12 V while held
     } else if (claw_on) {
         claw_motor.spin(fwd, 12, volt);        // A is on
     } else {
@@ -450,7 +450,7 @@ int Assembly::optical_loop() {
                 toggle_motor.spin(fwd, 12, volt);
             }
         }
-        lift_down_max_volt = claw_motor.current() > grab_amps ? 9 : 12;   // slower going down with a stack
+        lift_down_max_volt = claw_motor.current() > grab_amps ? 7 : 12;   // slower going down with a stack
         auto_grab_check();   // auto grab
         grab_check();   // auto raise
         task::sleep(10);
