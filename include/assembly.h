@@ -42,8 +42,9 @@ public:
     void auto_grab(int timeout_ms = 3000);   // opens the claw, then closes + intakes when a stack is in range
     void auto_grab_wait();                   // auton: waits until auto_grab has closed the claw
     void toggle_motor_control();
+    bool grab_while_driving();               // auton: ends when the claw grabs or the drive finishes
     
-
+    bool auto_raise_on = true;            // false = the lift does not raise by itself when the claw grabs
     static bool color_stop_on;            // true = toggle_motor spins until it sees our color
     static bool sees_alliance_color();    // true when the sensor sees the color picked in the selector
     void spin_until_color(int timeout_ms = 1500);

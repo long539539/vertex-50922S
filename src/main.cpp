@@ -43,7 +43,7 @@ void user_control(void) {
 
     // How you want your drivetrain to stop during driver
     chassis.set_brake_type(brakeType::coast);
-
+    assembly.auto_raise_on = true;    // driver always starts with auto raise on
     while (true) {
         if (!control_disabled()) {
             // Add your user control code here

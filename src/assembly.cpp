@@ -1,7 +1,7 @@
 #include "vex.h"
 #include <deque>
 static bool lift_auto_on = false;        // true while the Up button macro is moving the lift
-static double pto_closed_at = -100000;   // when the PTO last closed; big negative = no wait at startup
+static double pto_closed_at = -100000;   // when the PTO last opened (engaged the lift); big negative = no wait at startup
 
 // Auto raise settings
 static constexpr double grab_amps     = 1;   // claw current above this = holding a stack (TUNE THIS)
@@ -12,7 +12,7 @@ static bool grab_raising = false;              // true while the auto raise is m
 static double claw_off_at = -100000;            // last time the driver had the claw stopped or spitting out
 
 // Auto grab settings
-static constexpr double claw_close_mm = 190;    // stack closer than this = close the claw (TUNE THIS)
+static constexpr double claw_close_mm = 195;    // stack closer than this = close the claw (TUNE THIS)
 static constexpr double claw_open_ms  = 200;   // how long to spin -12 to open the claw (same as score_macro)
 static bool auto_grab_on = false;              // true while the claw is opening or waiting for a stack
 static double auto_grab_start = 0;
@@ -47,6 +47,9 @@ void Assembly::control() {
     claw_control();
     extension_piston_control();
     // auton_button_control();
+    if (btnLeft_new_press(Controller.ButtonLeft.pressing())) {   // tap Left: auto raise on / off
+        auto_raise_on = !auto_raise_on;         
+    }
     
 
     if (btnRight_new_press(Controller.ButtonRight.pressing())) lift_auto_on = true;   // tap Up: start the macro
@@ -56,8 +59,8 @@ void Assembly::control() {
         color_stop_on = false;
         lift_control();
     } else if (lift_auto_on) {
-        color_stop_on = false;      // keep the optical task from opening the PTO mid-lift
-        lift_auto_step(270);       // <-- degrees to go to
+        color_stop_on = false;      // keep the optical task from closing the PTO mid-lift
+        lift_auto_step(380);       // <-- degrees to go to
     } else if (!grab_raising) {
         cascade_motors.stop(brakeType::hold);
         toggle_motor_control();
@@ -81,7 +84,7 @@ void Assembly::control() {
 
 // Lift height for each stage, in rotation sensor degrees. Stage 1 = bottom = 0
 static constexpr int lift_stage_count = 12;
-static constexpr double lift_stage_deg[lift_stage_count] = {35, 200, 270, 290, 350, 510, 650, 705, 800, 905, 1000, 1140};  // last two are the same so the lift doesn't try to go higher than it can
+static constexpr double lift_stage_deg[lift_stage_count] = {35, 200, 270, 290, 400, 520, 650, 705, 800, 905, 1000, 1140};  // last two are the same so the lift doesn't try to go higher than it can
 
 static constexpr double lift_kp = 0.25;            // volts per degree of error
 static constexpr double lift_max_volt = 12;       // going up
@@ -95,8 +98,8 @@ void Assembly::lift_control() {
     bool down = Controller.ButtonL2.pressing() && height > lift_stage_deg[0];
 
     if (up || down) {
-        if (pto_piston.state()) {                       // PTO was open: close it and start the 100ms wait
-            pto_piston.close();
+        if (!pto_piston.state()) {                       // PTO was closed: open it and start the 100ms wait
+            pto_piston.open();
             pto_closed_at = Brain.Timer.time(msec);
         }
 
@@ -139,8 +142,8 @@ void Assembly::lift_stage_control() {
     }
 
     color_stop_on = false;
-    if (pto_piston.state()) {            // PTO was open: close it and start the 150ms wait
-        pto_piston.close();
+    if (!pto_piston.state()) {            // PTO was closed: open it and start the 150ms wait
+        pto_piston.open();
         pto_closed_at = Brain.Timer.time(msec);
     }
     double volts = clamp(error * lift_kp, -lift_down_max_volt, lift_max_volt);
@@ -158,7 +161,7 @@ void Assembly::lift_to_stage(int stage, int timeout_ms) {
     if (stage < 0) stage = 0;
     if (stage > lift_stage_count - 1) stage = lift_stage_count - 1;   // see note below
     double target = lift_stage_deg[stage];
-    pto_piston.close();
+    pto_piston.open();
     for (int t = 0; t < timeout_ms; t += 10) {
         double error = target - lift_rotation.position(deg);
         if (std::abs(error) < lift_tolerance_deg) break;
@@ -180,7 +183,7 @@ void Assembly::lift_to_stage(int stage, int timeout_ms) {
 void Assembly::lift_to_deg(double target_deg, int timeout_ms) {
     target_deg = clamp(target_deg, lift_stage_deg[0], lift_stage_deg[lift_stage_count - 1]);
 
-    pto_piston.close();
+    pto_piston.open();
     for (int t = 0; t < timeout_ms; t += 10) {
         double error = target_deg - lift_rotation.position(deg);
         if (std::abs(error) < lift_tolerance_deg) break;
@@ -244,8 +247,8 @@ void Assembly::lift_auto_step(double target_deg) {
         return;
     }
 
-    if (pto_piston.state()) {                      // PTO was open: close it and start the 100ms wait
-        pto_piston.close();
+    if (!pto_piston.state()) {                      // PTO was closed: open it and start the 100ms wait
+        pto_piston.open();
         pto_closed_at = Brain.Timer.time(msec);
     }
 
@@ -336,6 +339,23 @@ void Assembly::auto_grab_wait() {
     while (auto_grab_on) task::sleep(10);
     wait(150, msec);          // time for the claw to close and grip
 }
+// Auton: use right after a drive that has .wait = false.
+// Returns true if it grabbed a stack, false if the drive finished first
+bool Assembly::grab_while_driving() {
+    auto_grab(100000);                       // open the claw and start watching the sensor
+    while (auto_grab_on && chassis.is_in_motion()) task::sleep(10);
+
+    bool grabbed = !auto_grab_on;
+    if (grabbed) {
+        chassis.cancel_motion();             // stack came first: stop driving
+    } else {
+        auto_grab_on = false;                // drive came first: stop watching and close anyway
+        claw_on = true;
+        claw_motor.spin(fwd, 12, volt);
+    }
+    wait(150, msec);                         // time for the claw to close and grip
+    return grabbed;
+}
 
 // Runs the whole match from optical_loop: open the claw, wait for a stack, close and intake
 static void auto_grab_check() {
@@ -401,11 +421,20 @@ static void grab_check() {
         return;
     }
 
+    if (!assembly.auto_raise_on) {  // auto raise is switched off
+        if (grab_raising) {         // switched off in the middle of a raise: stop the lift
+            assembly.cascade_motors.stop(brakeType::hold);
+            if (assembly.pto_piston.state()) assembly.toggle_motor.stop(brakeType::hold);
+            grab_raising = false;
+        }
+        return;
+    }
+
     if (grab_raising) {
         raise_ms += 10;
         if (height >= target || raise_ms > 500) {
             assembly.cascade_motors.stop(brakeType::hold);
-            if (!assembly.pto_piston.state()) assembly.toggle_motor.stop(brakeType::hold);
+            if (assembly.pto_piston.state()) assembly.toggle_motor.stop(brakeType::hold);
             grab_raising = false;
         }
         return;
@@ -418,7 +447,7 @@ static void grab_check() {
         raise_ms = 0;
         target = height + raise_deg;
         assembly.cascade_motors.spin(fwd, 12, volt);
-        if (!assembly.pto_piston.state()) assembly.toggle_motor.spin(fwd, 12, volt);   // PTO closed: it helps lift
+        if (assembly.pto_piston.state()) assembly.toggle_motor.spin(fwd, 12, volt);   // PTO open: it helps lift
     }
 }
 
@@ -427,7 +456,7 @@ static void grab_check() {
 int Assembly::optical_loop() {
     optical_sensor.setLight(ledState::on);
     optical_sensor.setLightPower(100);
-    optical_sensor.integrationTime(5);
+    optical_sensor.integrationTime(3);
 
     bool was_installed = optical_sensor.installed();
 
@@ -436,14 +465,14 @@ int Assembly::optical_loop() {
         // disconnects/reconnects, and a one-time call can get lost
         bool is_installed = optical_sensor.installed();
         if (is_installed && !was_installed) {
-            optical_sensor.integrationTime(5);   // restore after a reconnect
+            optical_sensor.integrationTime(3);   // restore after a reconnect
         }
         was_installed = is_installed;
         optical_sensor.setLight(ledState::on);
         optical_sensor.setLightPower(100);
 
         if (color_stop_on) {
-            pto_piston.open();
+            pto_piston.close();
             if (sees_alliance_color()) {
                 toggle_motor.stop(brakeType::hold);
             } else {
@@ -460,7 +489,7 @@ int Assembly::optical_loop() {
 
 // Auton: spins toggle_motor until our color is seen, then stops. Gives up after timeout_ms
 void Assembly::spin_until_color(int timeout_ms) {
-    pto_piston.open();
+    pto_piston.close();
     wait(200, msec);  
     for (int t = 0; t < timeout_ms; t += 10) {
         if (sees_alliance_color()) break;
@@ -473,16 +502,16 @@ void Assembly::spin_until_color(int timeout_ms) {
 // Hold Down = color stop mode. Otherwise each press of B flips toggle_motor on/off
 void Assembly::toggle_motor_control() {
     if (Controller.ButtonB.pressing()) {
-        pto_piston.open(); 
-        wait(150, msec);              // let the piston open before spinning
+        pto_piston.close(); 
+        wait(150, msec);              // let the piston close before spinning
         color_stop_on = true;    // the optical task controls the motor
         return;                  // don't touch the motor here, or the two fight
     }
     color_stop_on = false;
 
     if (Controller.ButtonDown.pressing()) {
-        pto_piston.open(); 
-        wait(150, msec);              // let the piston open before spinning
+        pto_piston.close(); 
+        wait(150, msec);              // let the piston close before spinning
         toggle_motor.spin(fwd, 12, volt);
     } else {
         toggle_motor.stop(brakeType::hold);

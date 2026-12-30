@@ -28,7 +28,7 @@ Chassis chassis(
     2,      // Forward tracker wheel diameter (in). Negative flips direction. Pushing robot forward at 0° should increase Y
     -1.025,      // Forward tracker center distance (in). Positive = right of center, negative = left.
 
-    PORT16,  // Sideways tracker port. PORT0 if unused. Accepts "PORT_A"
+    PORT11,  // Sideways tracker port. PORT0 if unused. Accepts "PORT_A"
     2,     // Sideways tracker wheel diameter (in). Negative flips direction. Pushing robot right at 0° should increase X
     -1.25,      // Sideways tracker center distance (in). Positive = behind center, negative = in front.
 
@@ -66,7 +66,7 @@ vex::distance Assembly::claw_distance(PORT15);      // CHANGE to your port
 
 /* Creating alternative vex devices in assembly */
 vex::rotation Assembly::lift_rotation(PORT7, true);
-vex::optical Assembly::optical_sensor(PORT7);
+vex::optical Assembly::optical_sensor(PORT16);
 
 vex::task Assembly::optical_task;
 bool Assembly::color_stop_on = false;
