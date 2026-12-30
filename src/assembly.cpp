@@ -84,7 +84,7 @@ void Assembly::control() {
 
 // Lift height for each stage, in rotation sensor degrees. Stage 1 = bottom = 0
 static constexpr int lift_stage_count = 12;
-static constexpr double lift_stage_deg[lift_stage_count] = {35, 200, 270, 290, 400, 520, 650, 705, 800, 905, 1000, 1140};  // last two are the same so the lift doesn't try to go higher than it can
+static constexpr double lift_stage_deg[lift_stage_count] = {35, 200, 270, 300, 400, 520, 650, 705, 800, 905, 1000, 1140};  // last two are the same so the lift doesn't try to go higher than it can
 
 static constexpr double lift_kp = 0.25;            // volts per degree of error
 static constexpr double lift_max_volt = 12;       // going up

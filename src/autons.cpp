@@ -1,6 +1,7 @@
 #include "vex.h"
 #include "rcl-config.h"
 #include "ekf.h"
+#include "datalog.h"
 // Watches the claw distance sensor during a non-blocking drive and toggles the claw
 // as soon as something is in range. Returns false if the motion ended without seeing anything
 
@@ -79,27 +80,28 @@ std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name
     }
     ekf.start(false);      // false = watch only, does not steer the robot
     show_ekf_screen();
+    datalog.ekf_test(15);
     assembly.auto_raise_on = false;
     assembly.lift_rotation.resetPosition();
     assembly.claw_motor.spin(fwd, 12, volt);
     assembly.spin_until_color(300);
     assembly.lift_to_stage_async(1, 1000);
-    chassis.drive_to_pose(-50, -20, 130, {.max_voltage = 12, .timeout = 900});
+    chassis.drive_to_pose(-50, -20, 130, {.max_voltage = 12, .timeout = 850});
     assembly.score_macro(120);
-    chassis.drive_to_pose(-59, -8, 160, {.max_voltage = 12, .timeout = 750, .direction = reverse});
+    chassis.drive_to_pose(-59, -8, 160, {.max_voltage = 12, .timeout = 700, .direction = reverse});
     assembly.lift_to_stage_async(2, 1500);
     assembly.claw_motor.spin(fwd, 12, volt);
     assembly.lift_to_stage_async(0, 1500);
-    chassis.drive_to_pose(-59, -19, 235, {.max_voltage = 8, .timeout = 1300, .lead =0.3});
+    chassis.drive_to_pose(-59.5, -17, 235, {.max_voltage = 8, .timeout = 1250, .lead =0.3});
     assembly.lift_to_stage_async(5, 1000);
     chassis.drive_to_pose(-54, -10, 0, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500, .direction = reverse});
-    chassis.drive_to_pose(-48, 24, 20, {.max_voltage = 12, .timeout = 1500, .direction = fwd});
+    chassis.drive_to_pose(-48, 22, 20, {.max_voltage = 12, .timeout = 1300, .direction = fwd});
     assembly.score_macro(80);
     assembly.lift_to_stage_async(0, 1500);
     chassis.drive_to_pose(-57, 10, 0, {.max_voltage = 12, .timeout = 750, .direction = reverse});
     assembly.claw_motor.spin(fwd, 12, volt);
     assembly.lift_to_stage_async(0, 1500);
-    chassis.drive_to_pose(-60, 20.5, 305, {  .max_voltage = 12, .timeout = 1300});
+    chassis.drive_to_pose(-60, 20, 305, {  .max_voltage = 12, .timeout = 1250});
     assembly.lift_to_stage_async(6, 1500);
     chassis.drive_to_pose(-54, 10, 160, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500, .direction = reverse});
     assembly.lift_to_stage_async(4, 1500);
@@ -108,20 +110,19 @@ std::string blue_left_winpoint(bool calibrate, auto_variation var, bool get_name
     assembly.lift_to_stage_async(0, 1500);
     assembly.claw_motor.spin(fwd, 12, volt);
     chassis.drive_to_pose(-36, -4, 200, {.max_voltage = 12, .min_voltage = 3, .timeout = 2000});
-    chassis.drive_to_pose(-24, -24, 150, {.min_voltage = 8, .timeout = 2000, .wait = false ,.direction = fwd});
+    chassis.drive_to_pose(-25, -24, 150, {.min_voltage = 8, .timeout = 2000, .wait = false ,.direction = fwd});
     assembly.grab_while_driving();
     assembly.lift_to_stage_async(5, 1500);
-    chassis.drive_to_pose(-47, -16, 0, {.max_voltage = 12, .timeout = 1000, .direction = fwd});
+    chassis.drive_to_pose(-46, -14, 0, {.max_voltage = 12, .timeout = 1200, .direction = fwd});
     assembly.score_macro(80);
     assembly.lift_to_stage_async(0, 1500);
-    chassis.drive_to_pose(-33, -24, 0, {.max_voltage = 12, .min_voltage = 3, .timeout = 2000, .direction = reverse});
+    chassis.drive_to_pose(-30, -30, 0, {.max_voltage = 12, .min_voltage = 3, .timeout = 2000, .direction = reverse});
     assembly.claw_motor.spin(fwd, 12, volt); 
     chassis.drive_to_pose(-48, -46, 220, {.min_voltage = 8, .timeout = 2000, .wait = false ,.direction = fwd});
     assembly.grab_while_driving();
-    assembly.lift_to_stage_async(7, 1500);
-    chassis.drive_to_pose(-48, -24, 0, {.max_voltage = 12, .timeout = 1500, .direction = fwd});
-    assembly.score_macro(80);
-
+    assembly.lift_to_stage_async(8, 1500);
+    chassis.drive_to_pose(-48, -26, 0, {.max_voltage = 12, .timeout = 800, .direction = fwd});
+    assembly.score_macro(120);
 
     
 
@@ -227,11 +228,55 @@ std::string blue_left_sawp(bool calibrate, auto_variation var, bool get_name) {
 
     if (calibrate) {
         // Run startup sequence that you want in pre-auton, do before field controller plug in
-        chassis.set_coordinates(0, 0, 0);
+        chassis.set_coordinates(-63.5, -10, 90);
 
         return "";
     }
 
+    ekf.start(false);      // false = watch only, does not steer the robot
+    show_ekf_screen();
+    assembly.auto_raise_on = false;
+    assembly.lift_rotation.resetPosition();
+    assembly.claw_motor.spin(fwd, 12, volt);
+    assembly.spin_until_color(300);
+    assembly.lift_to_stage_async(1, 1000);
+    chassis.drive_to_pose(-50, -20, 130, {.max_voltage = 12, .timeout = 850});
+    assembly.score_macro(120);
+    chassis.drive_to_pose(-59, -8, 160, {.max_voltage = 12, .timeout = 6000, .direction = reverse});
+    assembly.lift_to_stage_async(2, 1500);
+    assembly.claw_motor.spin(fwd, 12, volt);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-59, -21, 235, {.max_voltage = 8, .timeout = 1300, .lead =0.3});
+    assembly.lift_to_stage_async(5, 1000);
+    chassis.drive_to_pose(-54, -10, 0, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500, .direction = reverse});
+    chassis.drive_to_pose(-48, 22, 20, {.max_voltage = 12, .timeout = 1300, .direction = fwd});
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-57, 10, 0, {.max_voltage = 12, .timeout = 750, .direction = reverse});
+    assembly.claw_motor.spin(fwd, 12, volt);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-60, 20, 305, {  .max_voltage = 12, .timeout = 1300});
+    assembly.lift_to_stage_async(6, 1500);
+    chassis.drive_to_pose(-54, 10, 160, {.max_voltage = 12, .min_voltage = 8, .timeout = 1500, .direction = reverse});
+    assembly.lift_to_stage_async(3, 1500);
+    chassis.drive_to_pose(-48, -25, 200, {.max_voltage = 12, .timeout = 1550, .direction = fwd});
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);
+    assembly.claw_motor.spin(fwd, 12, volt);
+    chassis.drive_to_pose(-36, -4, 200, {.max_voltage = 12, .min_voltage = 3, .timeout = 2000});
+    chassis.drive_to_pose(-25, -24, 150, {.min_voltage = 8, .timeout = 2000, .wait = false ,.direction = fwd});
+    assembly.grab_while_driving();
+    assembly.lift_to_stage_async(5, 1500);
+    chassis.drive_to_pose(-46, -14, 0, {.max_voltage = 12, .timeout = 1200, .direction = fwd});
+    assembly.score_macro(80);
+    assembly.lift_to_stage_async(0, 1500);
+    chassis.drive_to_pose(-30, -30, 0, {.max_voltage = 12, .min_voltage = 3, .timeout = 2000, .direction = reverse});
+    assembly.claw_motor.spin(fwd, 12, volt); 
+    chassis.drive_to_pose(-48, -46, 220, {.min_voltage = 8, .timeout = 2000, .wait = false ,.direction = fwd});
+    assembly.grab_while_driving();
+    assembly.lift_to_stage_async(8, 1500);
+    chassis.drive_to_pose(-48, -26, 0, {.max_voltage = 12, .timeout = 800, .direction = fwd});
+    assembly.score_macro(120);
     // Place start of autonoumous here
 
     return "";
@@ -247,6 +292,7 @@ std::string blue_left_elim(bool calibrate, auto_variation var, bool get_name) {
 
         return "";
     }
+    datalog.drive_test(24);
 
     // Place start of autonoumous here
 
@@ -295,7 +341,7 @@ std::string blue_right_elim(bool calibrate, auto_variation var, bool get_name) {
 
         return "";
     }
-
+    datalog.turn_test(90);
     // Place start of autonoumous here
 
     return "";

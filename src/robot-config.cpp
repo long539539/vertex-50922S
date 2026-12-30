@@ -35,12 +35,12 @@ Chassis chassis(
     // Distance sensors mounted on a face of the robot
     mik::distance_reset({
         mik::distance(
-			PORT8,		   // Distance sensor port
+			PORT9,		   // Distance sensor port
             rear_sensor,   // "front_sensor", "rear_sensor", "left_sensor", "right_sensor"
-            0.5,             // X offset from tracking center (in). Positive = right of center, negative = left. 
-            0.25              // Y offset from tracking center (in). Positive = in front of center, negative = behind.
+            3.7,             // X offset from tracking center (in). Positive = right of center, negative = left. 
+            4.25              // Y offset from tracking center (in). Positive = in front of center, negative = behind.
         ),
-        mik::distance(PORT9, left_sensor, -4.8, -4.15),
+        mik::distance(PORT8, left_sensor, -4.8, -4.15),
 		mik::distance(PORT10, right_sensor, 4.8, -4.15),
 
     })
